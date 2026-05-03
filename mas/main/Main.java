@@ -22,8 +22,8 @@ public class Main {
 
         // 1. Abstract inheritance
         var staff = new StaffMember[]{
-            new Pilot("Anna", "P-001", 8000, "ATPL-001", 60, 50),
-            new FlightAttendant("Marek", "FA-002", 4000, "FA-001", 80, 30)
+            new Pilot("Anna", 8000, "ATPL-001", 60, 50),
+            new FlightAttendant("Marek", 4000, "FA-001", 80, 30)
         };
         for (var s : staff) {
             System.out.println(s.calculateMonthlyCost());
@@ -53,12 +53,12 @@ public class Main {
         System.out.println(completed.arrivalTime);
 
         // 4. Multi inheritance
-        var engineer = new ChiefEngineer("Eva", "CE-001", 80, "Avionics");
+        var engineer = new ChiefEngineer("Eva", 80, "Avionics");
         engineer.repair("Boeing 737");
         IMechanic asMechanic = engineer;
         System.out.println(asMechanic.getRepairsCount());
 
-        var ground = new GroundEngineer("Tom", "GE-001", "EASA Part-66");
+        var ground = new GroundEngineer("Tom", "EASA Part-66");
         System.out.println(ground.canRepair("Airbus A320"));
 
         // 5. Multi-aspect

@@ -1,12 +1,10 @@
 package mas.model.multi;
 
-public class AirlinePersonnel {
+public abstract class AirlinePersonnel {
 
     public String name;
-    public String employeeId;
 
-    public AirlinePersonnel(String name, String employeeId) {
+    public AirlinePersonnel(String name) {
         this.name = name;
-        this.employeeId = employeeId;
     }
 }

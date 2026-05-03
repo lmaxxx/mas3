@@ -4,8 +4,8 @@ public class CabinCrew extends AirlinePersonnel {
 
     public int maxFlightHoursPerMonth;
 
-    public CabinCrew(String name, String employeeId, int maxFlightHoursPerMonth) {
-        super(name, employeeId);
+    public CabinCrew(String name, int maxFlightHoursPerMonth) {
+        super(name);
         this.maxFlightHoursPerMonth = maxFlightHoursPerMonth;
     }
 }

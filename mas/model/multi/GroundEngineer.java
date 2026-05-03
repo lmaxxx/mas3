@@ -5,8 +5,8 @@ public class GroundEngineer extends AirlinePersonnel implements IMechanic {
     public String certificationLevel;
     private int repairsCount;
 
-    public GroundEngineer(String name, String employeeId, String certificationLevel) {
-        super(name, employeeId);
+    public GroundEngineer(String name, String certificationLevel) {
+        super(name);
         this.certificationLevel = certificationLevel;
     }
 

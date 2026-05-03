@@ -7,9 +7,8 @@ public class FlightAttendant extends StaffMember {
     public int flightHours;
     public double flightAllowance;
 
-    public FlightAttendant(String name, String employeeId, double baseSalary, String licenseNumber,
-                           int flightHours, double flightAllowance) {
-        super(name, employeeId, baseSalary, licenseNumber);
+    public FlightAttendant(String name, double baseSalary, String licenseNumber, int flightHours, double flightAllowance) {
+        super(name, baseSalary, licenseNumber);
         this.flightHours = flightHours;
         this.flightAllowance = flightAllowance;
     }

@@ -49,7 +49,7 @@ public class CrewMember {
     public static CrewMember createAttendant(String name, String surname, LocalDate dateOfBirth, int flightHours) {
         var m = new CrewMember(name, surname, dateOfBirth);
         m.roles.add(CrewRole.Attendant);
-        m._flightHours = flightHours;
+        m.setFlightHours(flightHours);
         return m;
     }
 
@@ -58,7 +58,7 @@ public class CrewMember {
         m.roles.add(CrewRole.Captain);
         m.roles.add(CrewRole.Attendant);
         m.setSalary(salary);
-        m._flightHours = flightHours;
+        m.setFlightHours(flightHours);
         return m;
     }
 }

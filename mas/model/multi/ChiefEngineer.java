@@ -5,8 +5,8 @@ public class ChiefEngineer extends CabinCrew implements IMechanic {
     public String specialization;
     private int repairsCount;
 
-    public ChiefEngineer(String name, String employeeId, int maxFlightHoursPerMonth, String specialization) {
-        super(name, employeeId, maxFlightHoursPerMonth);
+    public ChiefEngineer(String name, int maxFlightHoursPerMonth, String specialization) {
+        super(name, maxFlightHoursPerMonth);
         this.specialization = specialization;
     }
 
