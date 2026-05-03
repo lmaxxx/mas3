@@ -1,186 +1,76 @@
 package mas.main;
 
-import mas.model.abstractexample.FlightAttendant;
-import mas.model.abstractexample.Pilot;
-import mas.model.abstractexample.StaffMember;
+import mas.model.abstractt.FlightAttendant;
+import mas.model.abstractt.Pilot;
+import mas.model.abstractt.StaffMember;
 import mas.model.dynamic.CompletedFlight;
 import mas.model.dynamic.DepartedFlight;
 import mas.model.dynamic.ScheduledFlight;
-import mas.model.multi.GroundCrewMember;
+import mas.model.multi.ChiefEngineer;
+import mas.model.multi.GroundEngineer;
 import mas.model.multi.IMechanic;
-import mas.model.multiaspect.Passenger;
-import mas.model.overlapping.Aircraft;
+import mas.model.multiaspect.BusinessTicket;
+import mas.model.multiaspect.EconomyTicket;
+import mas.model.overlapping.CrewMember;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * MP3 Demo — runs all six inheritance types and prints results.
- */
 public class Main {
 
     public static void main(String[] args) {
+
+        // 1. Abstract inheritance
+        var staff = new StaffMember[]{
+            new Pilot("Anna", "P-001", 8000, "ATPL-001", 60, 50),
+            new FlightAttendant("Marek", "FA-002", 4000, "FA-001", 80, 30)
+        };
+        for (var s : staff) {
+            System.out.println(s.calculateMonthlyCost());
+        }
+
+        // 2. Overlapping roles
+        var captain = CrewMember.createCaptain("Jan", "Nowak", LocalDate.of(1985, 3, 10), 12000);
+        System.out.println(captain.getSalary());
         try {
-            demoAbstractInheritance();
-            demoDisjointInheritance();
-            demoOverlappingInheritance();
-            demoDynamicInheritance();
-            demoMultiInheritance();
-            demoMultiAspectInheritance();
+            System.out.println(captain.getFlightHours());
         } catch (Exception e) {
-            System.err.println("Error: " + e.getMessage());
-            e.printStackTrace();
+            System.out.println("Error: " + e.getMessage());
         }
-    }
 
-    // =========================================================
-    //  1. ABSTRACT INHERITANCE
-    //     StaffMember (abstract) → Pilot, FlightAttendant
-    // =========================================================
-    static void demoAbstractInheritance() {
-        System.out.println("\n========== 1. ABSTRACT INHERITANCE ==========");
-        System.out.println("StaffMember is abstract — cannot do: new StaffMember(...)");
-        System.out.println("Must use a concrete subclass:\n");
+        // 3. Dynamic classification
+        var scheduled = new ScheduledFlight(LocalDateTime.of(2026, 5, 3, 10, 0), "WAW→LHR");
+        scheduled.flightNumber = "LO245";
+        System.out.println(scheduled);
 
-        Pilot captain = new Pilot(
-                "Anna Kowalska", "EMP-001", 15000.0, "LIC-PL-001", "ATPL", 90);
-        FlightAttendant attendant = new FlightAttendant(
-                "Marek Wiśniewski", "EMP-002", 6000.0, "LIC-FA-001",
-                new String[]{"Polish", "English", "German"}, 3);
+        var crew = new DepartedFlight.Crew();
+        crew.pilotName = "Anna Kowalska";
+        crew.position = "Captain";
+        var departed = new DepartedFlight(scheduled, crew);
+        System.out.println(departed.assignedCrew.pilotName);
 
-        System.out.println(captain);
-        System.out.println(attendant);
+        var completed = new CompletedFlight(scheduled, LocalDateTime.of(2026, 5, 3, 13, 0));
+        System.out.println(completed.arrivalTime);
 
-        System.out.println("\nPolymorphic call to getRoleDescription():");
-        StaffMember[] crew = {captain, attendant};
-        for (StaffMember s : crew) {
-            System.out.println("  " + s.getName() + " → " + s.getRoleDescription());
+        // 4. Multi inheritance
+        var engineer = new ChiefEngineer("Eva", "CE-001", 80, "Avionics");
+        engineer.repair("Boeing 737");
+        IMechanic asMechanic = engineer;
+        System.out.println(asMechanic.getRepairsCount());
+
+        var ground = new GroundEngineer("Tom", "GE-001", "EASA Part-66");
+        System.out.println(ground.canRepair("Airbus A320"));
+
+        // 5. Multi-aspect
+        var economy = EconomyTicket.createPaidTicket("LO245", "Alice", 23, 299.99);
+        System.out.println(economy.getPrice());
+
+        var business = BusinessTicket.createFreeTicket("LO245", "Bob", true, 50000);
+        System.out.println(business.getNumberOfMiles());
+        try {
+            System.out.println(business.getPrice());
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
         }
-    }
-
-    // =========================================================
-    //  2. DISJOINT INHERITANCE
-    //     A Pilot cannot be a FlightAttendant at the same time.
-    // =========================================================
-    static void demoDisjointInheritance() {
-        System.out.println("\n========== 2. DISJOINT INHERITANCE ==========");
-        System.out.println("Disjoint = an object belongs to exactly ONE concrete subtype.\n");
-
-        Pilot p = new Pilot("Jan Nowak", "EMP-003", 14000.0, "LIC-PL-002", "CPL", 80);
-
-        Object pAsObject = p;
-        System.out.println("Is Pilot:           " + (pAsObject instanceof Pilot));
-        System.out.println("Is FlightAttendant: " + (pAsObject instanceof FlightAttendant));
-        System.out.println("Is StaffMember:     " + (pAsObject instanceof StaffMember));
-        System.out.println("→ A Pilot can only ever be a Pilot, never simultaneously a FlightAttendant.");
-    }
-
-    // =========================================================
-    //  3. OVERLAPPING INHERITANCE
-    //     Aircraft can be Passenger AND/OR Cargo AND/OR Training simultaneously.
-    // =========================================================
-    static void demoOverlappingInheritance() {
-        System.out.println("\n========== 3. OVERLAPPING INHERITANCE ==========");
-        System.out.println("Overlapping = one object can hold multiple roles at once.\n");
-
-        Aircraft combiPlane = new Aircraft("SP-LRC", "Boeing 737 Combi", 2018);
-
-        combiPlane.enablePassengerRole(120, "Economy");
-        combiPlane.enableCargoRole(5.0);
-
-        System.out.println(combiPlane);
-        System.out.println("Is passenger aircraft: " + combiPlane.isPassengerAircraft());
-        System.out.println("Is cargo aircraft:     " + combiPlane.isCargoAircraft());
-        System.out.println("Is training aircraft:  " + combiPlane.isTrainingAircraft());
-
-        combiPlane.getCargoRole().loadCargo(3.2);
-        System.out.println("After loading 3.2t: " + combiPlane.getCargoRole());
-    }
-
-    // =========================================================
-    //  4. DYNAMIC INHERITANCE
-    //     A flight changes its concrete class at each lifecycle stage.
-    //     ScheduledFlight → DepartedFlight → CompletedFlight
-    // =========================================================
-    static void demoDynamicInheritance() {
-        System.out.println("\n========== 4. DYNAMIC INHERITANCE ==========");
-        System.out.println("Dynamic = an object changes its concrete class during runtime.");
-        System.out.println("Each state is a separate class; transition = new instance of next class.\n");
-
-        LocalDateTime scheduled = LocalDateTime.of(2026, 5, 1, 8, 0);
-
-        // State 1: flight is booked and scheduled
-        ScheduledFlight flight = new ScheduledFlight("LO123", "WAW→LHR", scheduled, 180);
-        System.out.println("State 1 — " + flight);
-        System.out.println("  Class: " + flight.getClass().getSimpleName());
-
-        // State 2: aircraft departs (15 min late)
-        LocalDateTime actualDep = LocalDateTime.of(2026, 5, 1, 8, 15);
-        DepartedFlight departed = new DepartedFlight(flight, actualDep);
-        System.out.println("\nState 2 — " + departed);
-        System.out.println("  Class: " + departed.getClass().getSimpleName());
-        System.out.println("  Delay: " + departed.getDelayMinutes() + " min");
-
-        // State 3: aircraft lands
-        LocalDateTime actualArr = LocalDateTime.of(2026, 5, 1, 10, 40);
-        CompletedFlight completed = new CompletedFlight(departed, actualArr);
-        System.out.println("\nState 3 — " + completed);
-        System.out.println("  Class: " + completed.getClass().getSimpleName());
-        System.out.println("  Duration: " + completed.getFlightDurationMinutes() + " min");
-    }
-
-    // =========================================================
-    //  5. MULTI-INHERITANCE
-    //     GroundCrewMember extends StaffMember implements IMechanic
-    // =========================================================
-    static void demoMultiInheritance() {
-        System.out.println("\n========== 5. MULTI-INHERITANCE ==========");
-        System.out.println("Analytical: GroundCrewMember extends StaffMember, Mechanic");
-        System.out.println("Design:     extends StaffMember implements IMechanic\n");
-
-        GroundCrewMember gc = new GroundCrewMember(
-                "Tomasz Zając", "EMP-010", 5500.0, "LIC-GC-001", "EASA Part-66 B1");
-
-        System.out.println(gc);
-
-        System.out.println("\n-- Mechanic interface --");
-        IMechanic mechanic = gc;
-        mechanic.performRepair("SP-LRA", "Replaced brake pads");
-        mechanic.performRepair("SP-LRB", "Hydraulic fluid top-up");
-        System.out.println("Repairs done: " + mechanic.getRepairsCompleted());
-
-        System.out.println("\n-- Type checks --");
-        System.out.println("instanceof StaffMember: " + (gc instanceof StaffMember));
-        System.out.println("instanceof IMechanic:   " + (gc instanceof IMechanic));
-    }
-
-    // =========================================================
-    //  6. MULTI-ASPECT INHERITANCE
-    //     Passenger has two independent classification axes.
-    // =========================================================
-    static void demoMultiAspectInheritance() {
-        System.out.println("\n========== 6. MULTI-ASPECT INHERITANCE ==========");
-        System.out.println("Passenger is classified along two independent axes:");
-        System.out.println("  Axis 1 (loyalty): Standard | Silver | Gold");
-        System.out.println("  Axis 2 (needs):   Regular | UnaccompaniedMinor | Disability\n");
-
-        Passenger p1 = new Passenger("Zofia Malinowska", "PP-111222");
-        System.out.println(p1);
-        System.out.println("  Lounge access: " + p1.getLoyaltyStatus().hasLoungeAccess());
-        System.out.println("  Needs assist:  " + p1.needsAssistance());
-
-        Passenger p2 = new Passenger("Piotrek Adamski", "PP-333444");
-        p2.upgradeTo(new Passenger.GoldStatus(85000));
-        p2.setNeedsProfile(new Passenger.UnaccompaniedMinorNeeds(
-                10, "Krzysztof Adamski", "+48 601 234 567"));
-        System.out.println("\n" + p2);
-        System.out.println("  Lounge access: " + p2.getLoyaltyStatus().hasLoungeAccess());
-        System.out.println("  Handling note: " + p2.getNeedsProfile().getHandlingNotes());
-
-        Passenger p3 = new Passenger("Helena Wróbel", "PP-555666");
-        p3.upgradeTo(new Passenger.SilverStatus(22000));
-        p3.setNeedsProfile(new Passenger.DisabilityNeeds("Wheelchair", true));
-        System.out.println("\n" + p3);
-        System.out.println("  Bonus miles: " + p3.getLoyaltyStatus().getBonusMilesPercent() + "%");
-        System.out.println("  Handling note: " + p3.getNeedsProfile().getHandlingNotes());
     }
 }
